@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Reps</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ff5b2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Home Reps">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an upbeat coach's training card, direct and simple for a beginner.
+   IDEA: the follow-along screen on a gym-floor monitor, with the week's schedule chalked beside it.
+   PICTURE: a large animated figure doing the current move, with sets, timer and cues around it.
+   COLOUR and TYPE: kettlebell orange field, ink black, warm chalk-grey panels; Archivo 800 titles, Inter text.
+   LAYOUT: orange band (title + week chips), then player | today's list, schedule, move library, video, knee notes. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131211);--ink:light-dark(#1c1b1a,#f3efe9);--mute:light-dark(#6b655d,#a79f95);--panel:light-dark(#f3efe9,#1f1d1b);--line:light-dark(#e3ddd4,#34302c);--or:#ff5b2e;--orInk:#2a0d03;--far:light-dark(#a7a29b,#6f6962);--ground:light-dark(#d6cfc5,#3b3631);--prop:light-dark(#ddd5ca,#3a3530);--propTop:light-dark(#c4baac,#4c4640);--mat:light-dark(#3b3a46,#5a5868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:14px}h3{font-size:19px;font-weight:600}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--or);color:var(--orInk)}
+.top p{margin:10px 0 0;font-size:17px;max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.facts span{background:rgba(255,255,255,.28);border-radius:99px;padding:5px 12px;font-weight:600;font-size:14px}
+.weeks{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}.weeks b{margin-right:4px}
+button{font:inherit;cursor:pointer;border-radius:12px;min-height:44px;padding:0 16px;border:2px solid transparent;color:inherit;background:none}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.chip{background:rgba(255,255,255,.3);color:var(--orInk);font-weight:600}.chip[aria-pressed=true]{background:var(--orInk);color:#fff}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.day{background:rgba(255,255,255,.22);text-align:left;padding:12px 14px;border-radius:14px;color:var(--orInk);display:block}
+.day small{display:block;font-size:13px;opacity:.8}.day strong{display:block;font-family:Archivo,Inter,sans-serif;font-size:18px;line-height:1.15}
+.day[aria-pressed=true]{background:#fff;border-color:var(--orInk)}.day .ck{font-size:13px;font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
+.player{background:var(--panel);border-radius:22px;padding:18px;position:relative}
+.stage{position:relative;height:clamp(240px,34vw,380px)}.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.ptop{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.ptop .step{color:var(--mute);font-size:14px;white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:var(--or);width:0;transition:width .3s}
+.big{font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pinfo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:8px}
+.cues{margin:0;padding-left:18px;color:var(--ink)}.cues li{margin:2px 0}
+.knee{margin-top:10px;font-size:14px;background:var(--bg);border-radius:12px;padding:8px 12px;border-left:0}
+.knee b{color:var(--or)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pri{background:var(--or);color:var(--orInk);font-weight:700}.sec{border-color:var(--line);font-weight:600}
+.rest{position:absolute;inset:0;border-radius:22px;background:var(--panel);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.rest.on{display:flex}.rest h3{font-size:24px}
+.cd{position:absolute;top:8px;right:8px;background:var(--or);color:var(--orInk);border-radius:18px;padding:8px 16px;text-align:center;display:none;min-width:110px}.cd.on{display:block}.cd small{display:block;font-weight:600;font-size:14px}.cd b{display:block;font-family:Archivo,Inter,sans-serif;font-size:54px;line-height:1}
+.tgt{font-weight:600;color:var(--or);margin-top:4px}
+.upnext{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--bg);border-radius:16px;padding:10px 16px 10px 10px;width:min(100%,440px)}.upnext canvas{width:150px;height:100px;display:block}.upnext small{display:block;color:var(--mute);font-weight:600}.upnext strong{display:block;font-family:Archivo,Inter,sans-serif;font-size:20px;line-height:1.15}.upnext span{font-size:14px;color:var(--mute)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,520px)}.mode{background:var(--bg);border-color:var(--line);text-align:left;padding:14px;display:flex;flex-direction:column;gap:4px}.mode b{font-size:17px}.mode span{font-size:14px;color:var(--mute)}.mode:hover{border-color:var(--or)}
+@media(max-width:600px){.modes{grid-template-columns:minmax(0,1fr)}.upnext{grid-template-columns:110px minmax(0,1fr)}.upnext canvas{width:110px;height:80px}}.rest .big{font-size:clamp(56px,10vw,96px);color:var(--or)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--panel);border-radius:14px;padding:8px 12px 8px 8px;border:2px solid transparent;min-height:64px}
+.item[aria-current=true]{border-color:var(--or)}.item canvas{width:72px;height:52px;display:block}
+.item .n{font-weight:600;line-height:1.25}.item .d{font-size:14px;color:var(--mute);white-space:nowrap}
+.sub{color:var(--mute);font-size:14px;margin:18px 0 8px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+tr.cur td{background:var(--panel)}tr.cur td:first-child{font-weight:700}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border-radius:18px;padding:12px 14px 14px}.card canvas{width:100%;height:150px;display:block}.card h3{margin:6px 0 4px}.card ul{margin:0;padding-left:18px;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--bg);margin:0 4px 4px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.note{background:var(--panel);border-radius:18px;padding:18px 20px}.note ul{margin:8px 0 0;padding-left:18px}.note li{margin:4px 0}
+video{width:100%;border-radius:18px;background:#000;display:block;max-height:70vh}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.main,.two{grid-template-columns:minmax(0,1fr)}.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.pinfo{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>Home Reps</h1><p style="margin:4px 0 0;font-weight:600">Your 4-week home strength plan</p>
+  <p>Three short workouts a week, plus an optional fourth, built around a mat, two 20 lb dumbbells, a 20 kg kettlebell and your medicine ball. Every move is knee-friendly and apartment-friendly: no jumping, no deep squats and nothing thrown or dropped.</p>
+  <div class="facts"><span>Intermediate</span><span>20–30 min</span><span>3–4 days a week</span><span>General fitness</span></div>
+  <div class="weeks" role="group" aria-label="Week"><b>Week</b><span id="weeks"></span></div>
+  <div class="days" id="days"></div>
+</div></header>
+
+<section class="band"><div class="wrap main">
+  <div class="player" id="player">
+    <div class="ptop"><h2 id="pName" style="margin:0">Exercise</h2><span class="step" id="pStep"></span></div>
+    <div class="bar"><i id="pBar"></i></div>
+    <div class="stage"><canvas id="pCan" data-ex="march"></canvas><div class="cd" id="cd" aria-live="assertive"><small id="cdL">Get ready</small><b id="cdN">5</b></div></div>
+    <div class="pinfo"><div><div class="big" id="pBig"></div><div class="tgt" id="pTgt"></div></div><ul class="cues" id="pCues"></ul></div>
+    <div class="knee" id="pKnee"></div>
+    <div class="ctrl">
+      <button class="sec" id="bPrev" aria-label="Previous step">← Back</button>
+      <button class="pri" id="bMain">Start workout</button>
+      <button class="sec" id="bDone" hidden>Done ✓</button>
+      <button class="sec" id="bNext" aria-label="Skip this move">Skip →</button>
+      <button class="sec" id="bMode" hidden></button>
+      <button class="sec" id="bSnd" aria-pressed="true">Sound: on</button>
+    </div>
+    <div class="rest" id="modeBox"><h3>How should each move start?</h3><p class="small" style="margin:0;max-width:44ch">Either way, you'll see the next move during rest and get a 5-second countdown to get into position.</p>
+      <div class="modes"><button class="mode" data-mode="auto"><b>Automatic</b><span>The countdown starts by itself, then the timer runs.</span></button><button class="mode" data-mode="manual"><b>Manual</b><span>You tap Start when you're ready, then the countdown runs.</span></button></div>
+      <button class="sec" id="mCancel">Cancel</button></div>
+    <div class="rest" id="rest" aria-live="polite"><div class="sub" id="rLabel" style="margin:0">Rest</div><div class="big" id="rTime">60</div><div class="upnext" id="rUp"><canvas id="rCan" data-ex="march"></canvas><div><small>Up next</small><strong id="rNext"></strong><span id="rNextT"></span></div></div><div class="ctrl"><button class="sec" id="rAdd">+15 s</button><button class="pri" id="rSkip">Skip rest</button></div></div>
+  </div>
+  <div>
+    <h2 id="wTitle">Workout</h2>
+    <div id="wMeta" class="small"></div>
+    <div class="sub">Warm-up · about 4 minutes</div><div class="list" id="warm"></div>
+    <div class="sub" id="mainLbl">Main workout</div><div class="list" id="mainList"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>How the four weeks build</h2>
+  <p class="small" style="margin:-6px 0 12px">Every move runs for 60 seconds with 30 seconds of rest. Your weights stay the same, so the rep targets go up each week instead.</p>
+  <table class="stack" id="prog"><thead><tr><th>Week</th><th>Workouts A and B</th><th>Workout C circuit</th><th>Focus</th></tr></thead><tbody></tbody></table>
+  <p class="small">Every timed move shows a rep target. If you hit the target easily, tell me and I'll raise it.</p>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>Watch the moves</h2>
+  <video id="vid" controls preload="metadata" playsinline src="demo.mp4"></video>
+  <p class="small">A two-minute demo of every exercise in the plan. You can also tap any move in the list above to see it on a loop.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Move library</h2>
+  <div class="lib" id="lib"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="note"><h3>Looking after your knees</h3><ul>
+    <li>Squat only to a box or chair height that feels fine. Higher is OK.</li>
+    <li>Most leg work in this plan is hip hinging, which puts less load on the knees.</li>
+    <li>The medicine ball is never thrown or dropped. Every ball move is controlled.</li>
+    <li>Fold your mat double under your knees for bird dog and cat-cow.</li>
+    <li>Muscle effort is normal. Stop the move if you feel sharp or pinching knee pain.</li>
+    <li>If knee pain lingers, check with a doctor or physical therapist before continuing.</li>
+  </ul></div>
+  <div class="note"><h3>Weekly rhythm</h3><ul>
+    <li>Do A, B and C on non-consecutive days, for example Mon, Wed and Fri.</li>
+    <li>D is an easy mobility day you can add on a weekend.</li>
+    <li>Every set and circuit move runs for 60 seconds, followed by 30 seconds of rest. Use +15 s or Skip rest whenever you need to.</li>
+    <li>Leave one or two reps in the tank on each set. Week 4: lower every rep over 3 seconds.</li>
+  </ul><p class="small">This is a general fitness plan, not medical advice.</p></div>
+</div></section>
+
+<script src="figures.js"></script>
+<script>
+{
+const INFO={
+ march:{c:['Stand tall and lift your knees to a comfortable height','Swing the opposite arm'],k:'Small knee lifts are fine.'},
+ circles:{c:['Keep arms straight and make big, slow circles','Go forward for 15 s, then backward for 15 s']},
+ hinge:{c:['Push your hips back as if closing a door behind you','Keep your back flat with a slight knee bend','Squeeze your glutes to stand']},
+ goblet:{c:['Hold the kettlebell or one dumbbell at your chest','Sit back until you touch the box or chair, then stand','Knees track in line with your toes'],k:'Pick a seat height that feels fine on your knees. Higher is OK.',eq:'Kettlebell or dumbbell, sturdy chair'},
+ floorpress:{c:['Lie with knees bent and dumbbells over your chest','Lower until your upper arms touch the floor','Press straight up'],eq:'2 × 20 lb dumbbells'},
+ row:{c:['Hinge forward with a flat back and soft knees','Pull the dumbbells toward your hips','Squeeze your shoulder blades, then lower slowly'],eq:'2 × 20 lb dumbbells'},
+ bridge:{c:['Lie with feet flat and hip-width apart','Drive through your heels until shoulders, hips and knees line up','Pause for 1 second at the top'],k:'If your knees complain, move your feet a little farther from your hips.'},
+ deadbug:{c:['Press your lower back into the mat','Reach one arm back and the opposite leg out','Return to the start and switch sides slowly']},
+ kbdl:{c:['Set the kettlebell between your feet','Push your hips back, grab the handle and keep your back flat','Stand up by driving your hips forward'],k:'This is a hinge, not a squat. Bend your knees only as much as you need to.',eq:'20 kg kettlebell'},
+ pushup:{c:['Hands just wider than your shoulders','Body in one straight line from head to heels','Lower your chest close to the floor, then push up']},
+ diamond:{c:['Touch thumbs and index fingers to make a diamond under your chest','Keep your elbows close to your sides','Lower slowly, then push up'],k:'Too hard in the circuit? Switch to regular push-ups.'},
+ ohp:{c:['Start with dumbbells at your shoulders and ribs down','Press straight overhead','Lower slowly back to your shoulders'],eq:'2 × 20 lb dumbbells'},
+ birddog:{c:['Hands under shoulders, knees under hips','Reach one arm forward and the opposite leg back','Keep your hips level, pause, then switch'],k:'Fold the mat double under your knees.'},
+ carry:{c:['Hold a dumbbell in each hand and stand tall','Walk with short, steady steps','Keep the weights from pulling you sideways'],eq:'2 × 20 lb dumbbells'},
+ chop:{c:['Hold the ball overhead with straight arms','Swing it down in a controlled arc toward your shins as you hinge','Keep hold of it and lift back up'],k:'Hinge at the hips with soft knees. No squatting and no letting go.',eq:'Medicine ball'},
+ rdl:{c:['Hold the dumbbells in front of your thighs','Push your hips back and slide the weights to just below your knees','Squeeze your glutes to stand'],eq:'2 × 20 lb dumbbells'},
+ plank:{c:['Elbows under shoulders, body in a straight line','Squeeze your glutes and brace your stomach','Keep breathing']},
+ catcow:{c:['Start on your hands and knees','Round your back up (cat), then let it dip as you look up (cow)','Move with your breathing'],k:'Fold the mat double under your knees.'},
+ hamstring:{c:['Lie on your back with the other knee bent','Lift one leg and hold behind the thigh','Hold a gentle stretch with no bouncing']},
+ calf:{c:['Stand tall and hold a wall for balance','Rise onto the balls of your feet','Lower slowly']},
+};
+// week settings: sets, rest between sets, rep end (0 low / 1 high), seconds per rep, circuit rounds/work/rest
+const WK=[
+ {sets:3,rest:30,hi:0,plus:0,cplus:0,rounds:3,work:60,crest:30,focus:'Learn the plan at the low end of each rep target'},
+ {sets:3,rest:30,hi:1,plus:0,cplus:2,rounds:3,work:60,crest:30,focus:'Hit the top of each rep target'},
+ {sets:3,rest:30,hi:1,plus:2,cplus:4,rounds:3,work:60,crest:30,focus:'Add 2 more reps to every target'},
+ {sets:3,rest:30,hi:1,plus:2,cplus:4,rounds:3,work:60,crest:30,focus:'Same targets, lowering every rep over 3 seconds'},
+];
+const WARM=[{id:'march',t:60},{id:'circles',t:30},{id:'hinge',r:[10,10]},{id:'bridge',r:[10,10]}];
+const DAYS=[
+ {key:'A',day:'Mon',name:'Strength A',kind:'sets',list:[{id:'goblet',r:[10,12]},{id:'floorpress',r:[10,12]},{id:'row',r:[10,12]},{id:'bridge',r:[12,15]},{id:'deadbug',r:[8,10],side:1}]},
+ {key:'B',day:'Wed',name:'Strength B',kind:'sets',list:[{id:'kbdl',r:[10,12]},{id:'pushup',r:[10,15]},{id:'ohp',r:[8,10]},{id:'birddog',r:[8,8],side:1},{id:'carry',t:[60,60]}]},
+ {key:'C',day:'Fri',name:'Conditioning C',kind:'circuit',list:[{id:'chop',n:20},{id:'rdl',n:18},{id:'diamond',n:12},{id:'row',n:16},{id:'plank'}]},
+ {key:'D',day:'Sat · optional',name:'Mobility D',kind:'easy',list:[{id:'catcow',r:[8,8]},{id:'hamstring',t:[30,30],side:1},{id:'birddog',r:[6,6],side:1},{id:'deadbug',r:[6,6],side:1},{id:'bridge',r:[12,12]},{id:'calf',r:[15,15]}]},
+];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('fitplan2.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fitplan2.'+k,JSON.stringify(v))}catch(e){}}};
+let week=store.get('week',1),dayI=store.get('day',0),done=store.get('done',{}),mode=store.get('mode','auto');
+const nm=id=>FIG.EX[id].name;
+const W_=()=>WK[week-1];
+const r5=x=>Math.max(20,Math.ceil(x/5)*5);
+// one step = one timed block with a rep target
+function stepFor(it,d,w,lbl,rest){
+  const k=WK[w-1];
+  if(d&&d.kind==='circuit'){
+    const tgt=it.n?`Aim for ${it.n+k.cplus} reps`:'Hold the whole time';
+    return {id:it.id,lbl,time:k.work,tgt,rest,big:k.work+' s'};
+  }
+  if(it.t){const t=Array.isArray(it.t)?it.t[d&&d.kind==='sets'?k.hi:0]:it.t;const tot=t*(it.side?2:1);return {id:it.id,lbl,time:tot,tgt:it.side?`Hold ${t} s each side`:it.id==='carry'?'Walk the whole time':it.id==='march'?'Keep a steady pace':'Keep moving the whole time',rest,big:tot+' s'}}
+  const n=(d&&d.kind==='sets')?it.r[k.hi]:it.r[0];
+  if(!d)return {id:it.id,lbl,time:r5(n*3),tgt:`Aim for ${n} reps`,rest,big:r5(n*3)+' s'};
+  const m=d.kind==='sets'?n+k.plus:n;
+  return {id:it.id,lbl,time:60,tgt:`Aim for ${m} reps${it.side?' each side':''}`,rest,big:'60 s'};
+}
+function presc(it,d,w){
+  const k=WK[w-1];
+  if(d&&d.kind==='circuit')return it.n?`60 s · aim ${it.n+k.cplus} reps`:'60 s hold';
+  const st=stepFor(it,d,w,'',0),n=d?(d.kind==='easy'?2:k.sets):1;
+  const what=it.t?(Array.isArray(it.t)?it.t[d&&d.kind==='sets'?k.hi:0]:it.t)+' s'+(it.side?' each side':''):d?'60 s · aim '+st.tgt.replace('Aim for ',''):it.r[0]+' reps';
+  return (n>1?n+' × ':'')+what;
+}
+function buildQ(){
+  const d=DAYS[dayI],k=W_(),q=[];
+  WARM.forEach(it=>q.push(stepFor(it,null,week,'Warm-up',30)));
+  if(d.kind==='circuit'){
+    for(let r=1;r<=k.rounds;r++)d.list.forEach((it,i)=>{const last=i===d.list.length-1;q.push(stepFor(it,d,week,'Round '+r+' of '+k.rounds,(r===k.rounds&&last)?0:last?60:k.crest))});
+  }else{
+    const n=d.kind==='easy'?2:k.sets,rest=k.rest;
+    d.list.forEach((it,i)=>{for(let s=1;s<=n;s++)q.push(stepFor(it,d,week,'Set '+s+' of '+n,(i===d.list.length-1&&s===n)?0:rest))});
+  }
+  return q;
+}
+// ---------- player state machine: idle → (wait) → prep 5 s → work → rest → next ----------
+let Q=[],qi=0,running=false,phase='idle',left=0,paused=false,timer=null,actx=null;
+const pCan=$('pCan');
+let sound=store.get('sound',true);
+function audio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}return actx}
+function tone(f,len,vol,at=0){const a=audio();if(!a||!sound)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g).connect(a.destination);o.start(t);o.stop(t+len+.05)}
+function beep(f=660,len=.12){try{tone(f,len,.08)}catch(e){}}
+function ping(){try{tone(1318,.9,.18);tone(1976,.6,.07);tone(1318,.9,.14,.22);tone(1976,.6,.05,.22)}catch(e){}}
+document.addEventListener('pointerdown',audio,{capture:true});document.addEventListener('keydown',audio,{capture:true});
+const fmt=t=>Math.floor(t/60)+':'+String(Math.max(0,t)%60).padStart(2,'0');
+function stop(){clearInterval(timer);timer=null}
+function run(){stop();paused=false;timer=setInterval(tick,1000)}
+function tick(){
+  if(paused)return;left--;
+  if(phase==='prep'){if(left>0&&left<=3)beep(660,.1);if(left<=0){beep(990,.25);startWork();return}}
+  else if(phase==='work'){if(left<=0){ping();endWork();return}}
+  else if(phase==='rest'){if(left<=0){ping();toPrep(qi+1);return}}
+  show();
+}
+function toPrep(i){
+  qi=Math.max(0,Math.min(Q.length-1,i));$('rest').classList.remove('on');
+  if(mode==='auto'){phase='prep';left=5;run()}else{phase='wait';stop()}
+  show();
+}
+function startWork(){phase='work';left=Q[qi].time;run();show()}
+function endWork(){
+  stop();
+  if(qi>=Q.length-1){complete();return}
+  const s=Q[qi];
+  if(s.rest){phase='rest';left=s.rest;run();$('rest').classList.add('on');show()}
+  else toPrep(qi+1);
+}
+function complete(){
+  stop();running=false;phase='idle';
+  done[week+DAYS[dayI].key]=1;store.set('done',done);renderTop();
+  $('rLabel').textContent='Workout complete';$('rTime').textContent='✓';$('rUp').style.display='none';
+  $('rAdd').style.display='none';$('rSkip').textContent='Close';$('rest').classList.add('on');show();
+}
+function show(){
+  const s=Q[qi]||Q[0];if(!s)return;
+  pCan.dataset.ex=s.id;$('pName').textContent=nm(s.id);
+  $('pStep').textContent=running?s.lbl+' · '+(qi+1)+' of '+Q.length:s.lbl;
+  $('pBar').style.width=(running?qi/Q.length*100:0)+'%';
+  $('pBig').textContent=phase==='work'?fmt(left):s.big;
+  $('pTgt').textContent=s.tgt;
+  $('pCues').innerHTML=INFO[s.id].c.map(c=>'<li>'+c+'</li>').join('');
+  const k=INFO[s.id].k;$('pKnee').style.display=k?'block':'none';$('pKnee').innerHTML=k?'<b>Knees:</b> '+k:'';
+  const cd=$('cd');
+  if(phase==='prep'){cd.classList.add('on');$('cdL').textContent='Get in position';$('cdN').textContent=left}
+  else if(phase==='wait'){cd.classList.add('on');$('cdL').textContent='Tap Start when ready';$('cdN').textContent='▶'}
+  else cd.classList.remove('on');
+  $('bMain').textContent=!running?'Start workout':phase==='wait'?'Start':paused?'Resume':'Pause';
+  $('bDone').hidden=!(running&&phase==='work');
+  $('bMode').hidden=!running;$('bMode').textContent='Auto-start: '+(mode==='auto'?'on':'off');
+  $('bNext').textContent=running?'Skip move →':'Next →';
+  if(phase==='rest'){const n=Q[qi+1];$('rLabel').textContent='Rest';$('rTime').textContent=left;$('rUp').style.display='';$('rNext').textContent=nm(n.id);$('rNextT').textContent=n.lbl+' · '+n.tgt;$('rCan').dataset.ex=n.id;$('rAdd').style.display='';$('rSkip').textContent='Skip rest'}
+  document.querySelectorAll('.item').forEach(b=>b.setAttribute('aria-current',b.dataset.ex===s.id?'true':'false'));
+}
+$('bMain').onclick=()=>{
+  audio();
+  if(!running){$('modeBox').classList.add('on');document.querySelector('.mode[data-mode="'+mode+'"]').focus();return}
+  if(phase==='wait'){phase='prep';left=5;run();show();return}
+  paused=!paused;show();
+};
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;store.set('mode',mode);$('modeBox').classList.remove('on');running=true;Q=buildQ();toPrep(0)});
+$('mCancel').onclick=()=>$('modeBox').classList.remove('on');
+$('bMode').onclick=()=>{mode=mode==='auto'?'manual':'auto';store.set('mode',mode);show()};
+$('bDone').onclick=()=>endWork();
+const sndUI=()=>{$('bSnd').textContent='Sound: '+(sound?'on':'off');$('bSnd').setAttribute('aria-pressed',sound)};sndUI();
+$('bSnd').onclick=()=>{sound=!sound;store.set('sound',sound);sndUI();if(sound)ping()};
+$('bNext').onclick=()=>{if(running){stop();$('rest').classList.remove('on');if(qi>=Q.length-1)complete();else toPrep(qi+1)}else{qi=(qi+1)%Q.length;show()}};
+$('bPrev').onclick=()=>{if(running){stop();toPrep(qi-1)}else{qi=Math.max(0,qi-1);show()}};
+$('rSkip').onclick=()=>{if(!running){$('rest').classList.remove('on');qi=0;show();return}toPrep(qi+1)};
+$('rAdd').onclick=()=>{left+=15;$('rTime').textContent=left};
+
+function itemHTML(it,d,i){return `<button class="item" data-ex="${it.id}"><canvas data-ex="${it.id}" data-sm="1"></canvas><span class="n">${nm(it.id)}</span><span class="d">${presc(it,d,week)}</span></button>`}
+function renderTop(){
+  $('weeks').innerHTML=[1,2,3,4].map(w=>`<button class="chip" aria-pressed="${w===week}" data-w="${w}">${w}</button>`).join(' ');
+  $('days').innerHTML=DAYS.map((d,i)=>`<button class="day" aria-pressed="${i===dayI}" data-d="${i}"><small>${d.day}</small><strong>${d.name}</strong><span class="ck">${done[week+d.key]?'✓ Done this week':d.kind==='circuit'?'Circuit':d.kind==='easy'?'Easy day':'Sets and reps'}</span></button>`).join('');
+}
+function render(){
+  renderTop();
+  const d=DAYS[dayI],k=W_();
+  $('wTitle').textContent=d.name;
+  $('wMeta').textContent=d.kind==='circuit'?`${k.rounds} rounds · ${k.work} s work, ${k.crest} s rest · 60 s between rounds`:d.kind==='easy'?'2 rounds · 60 s per move, 30 s rest · go easy':`${k.sets} sets each · 60 s per set, ${k.rest} s rest${week===4?' · lower each rep over 3 s':''}`;
+  $('warm').innerHTML=WARM.map((it,i)=>itemHTML(it,null,i)).join('');
+  $('mainList').innerHTML=d.list.map((it,i)=>itemHTML(it,d,i)).join('');
+  $('mainLbl').textContent=d.kind==='circuit'?'Circuit · repeat the list each round':'Main workout';
+  $('prog').tBodies[0].innerHTML=WK.map((x,i)=>`<tr class="${i+1===week?'cur':''}"><td>Week ${i+1}</td><td>${x.sets} sets of 60 s, ${x.hi?'top':'low'} end of the rep target${x.plus?' +'+x.plus:''}, ${x.rest} s rest</td><td>${x.rounds} rounds of ${x.work} s on, ${x.crest} s off${x.cplus?', targets +'+x.cplus:''}</td><td>${x.focus}</td></tr>`).join('');
+  stop();running=false;phase='idle';paused=false;$('rest').classList.remove('on');$('rUp').style.display='';$('rAdd').style.display='';
+  Q=buildQ();qi=0;hookCanvases();show();
+}
+document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-w]');if(w){week=+w.dataset.w;store.set('week',week);render();return}
+  const d=e.target.closest('[data-d]');if(d){dayI=+d.dataset.d;store.set('day',dayI);render();return}
+  const it=e.target.closest('.item');if(it){const j=Q.findIndex(s=>s.id===it.dataset.ex);if(j<0)return;if(running){stop();toPrep(j)}else{qi=j;show()}$('player').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'})}
+});
+const ALL=['march','circles','hinge','goblet','floorpress','row','bridge','deadbug','kbdl','pushup','ohp','birddog','carry','chop','rdl','diamond','plank','catcow','hamstring','calf'];
+const USED=id=>DAYS.filter(d=>d.list.some(x=>x.id===id)).map(d=>d.key).concat(WARM.some(x=>x.id===id)?['Warm-up']:[]);
+$('lib').innerHTML=ALL.map(id=>`<div class="card"><canvas data-ex="${id}"></canvas><h3>${nm(id)}</h3><div>${USED(id).map(u=>`<span class="tag">${u.length===1?'Workout '+u:u}</span>`).join('')}${INFO[id].eq?`<span class="tag">${INFO[id].eq}</span>`:''}</div><ul>${INFO[id].c.map(c=>'<li>'+c+'</li>').join('')}</ul></div>`).join('');
+// ---------- animation loop ----------
+const vis=new Set();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)));
+function hookCanvases(){document.querySelectorAll('canvas[data-ex]').forEach(c=>{if(!c._h){c._h=1;c._off=Math.random()*3;io.observe(c)}})}
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function colors(){const g=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};return{ink:g('--ink'),far:g('--far'),ground:g('--ground'),prop:g('--prop'),propTop:g('--propTop'),mat:g('--mat')}}
+let C=colors();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>C=colors());
+const mo=new MutationObserver(()=>C=colors());mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function frame(ts){
+  const t=still.matches?1.2:ts/1000;
+  for(const c of vis){
+    const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);
+    if(!W||!H)continue;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+    const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
+    const sm=c.dataset.sm||c.id==='rCan';
+    try{FIG.draw(x,c.dataset.ex,t+(c===pCan?0:c._off),W,H,Object.assign({},C,sm?{padX:2*dpr,padTop:2*dpr,padBot:6*dpr}:{padX:10*dpr,padTop:10*dpr,padBot:16*dpr}))}catch(e){}
+  }
+  requestAnimationFrame(frame);
+}
+render();requestAnimationFrame(frame);
+$('vid').addEventListener('error',()=>{$('vid').closest('section').style.display='none'});
+}
+</script>
+</body></html>
